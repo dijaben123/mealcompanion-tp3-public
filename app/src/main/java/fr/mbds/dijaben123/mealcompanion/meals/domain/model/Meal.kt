@@ -7,5 +7,6 @@ data class Meal(
     val name: String,
     val area: String,     // origine géographique (ex. "Italian")
     val category: String, // ex. "Dessert"
-    val thumbnailUrl: String = ""
+    val thumbnailUrl: String = "",
+    val instructions: String = ""
 )

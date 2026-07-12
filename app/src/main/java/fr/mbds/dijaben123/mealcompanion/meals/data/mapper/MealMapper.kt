@@ -12,6 +12,7 @@ class MealMapper @Inject constructor() {
         name = dto.name,
         area = dto.area.orEmpty(),
         category = dto.category.orEmpty(),
-        thumbnailUrl = dto.thumb.orEmpty()
+        thumbnailUrl = dto.thumb.orEmpty(),
+        instructions = dto.instructions.orEmpty()
     )
 }

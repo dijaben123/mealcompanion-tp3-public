@@ -23,4 +23,9 @@ class DefaultMealRepository @Inject constructor(
     override suspend fun getCategories() = safeCall {
         retryIO { api.getCategories() }.categories.map { it.name }
     }
+
+    override suspend fun getMealById(id: String) = safeCall {
+        val dto = retryIO { api.lookup(id) }.meals.orEmpty().first()
+        mapper.toDomain(dto)
+    }
 }

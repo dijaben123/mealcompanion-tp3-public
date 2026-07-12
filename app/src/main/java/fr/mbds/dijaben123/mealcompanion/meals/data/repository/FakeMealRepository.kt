@@ -29,4 +29,9 @@ class FakeMealRepository @Inject constructor() : MealRepository {
 
     override suspend fun getCategories(): NetworkResult<List<String>> =
         NetworkResult.Success(meals.map { it.category }.distinct())
+
+    override suspend fun getMealById(id: String): NetworkResult<Meal> =
+        meals.find { it.id == id }
+            ?.let { NetworkResult.Success(it) }
+            ?: NetworkResult.Error("Recette introuvable")
 }

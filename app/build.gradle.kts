@@ -64,8 +64,12 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
-    // Serialization (anticipation des futurs modules)
+    // Navigation type-safe
+    implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
+
+    // Images
+    implementation(libs.coil.compose)
 
     // Réseau
     implementation(libs.retrofit)

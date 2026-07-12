@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
 import fr.mbds.dijaben123.mealcompanion.core.ui.theme.MealCompanionTheme
-import fr.mbds.dijaben123.mealcompanion.meals.ui.list.MealListRoute
+import fr.mbds.dijaben123.mealcompanion.meals.ui.navigation.MealNavHost
 
 // @AndroidEntryPoint permet à Hilt d'injecter les dépendances des ViewModels
 // obtenus via hiltViewModel() dans l'arbre Compose hébergé par cette Activity.
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MealCompanionTheme {
-                MealListRoute()
+                MealNavHost()
             }
         }
     }

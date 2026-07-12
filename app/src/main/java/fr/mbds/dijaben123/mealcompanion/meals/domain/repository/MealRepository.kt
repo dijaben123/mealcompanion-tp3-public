@@ -9,4 +9,5 @@ interface MealRepository {
     suspend fun getMealsByCategory(category: String): NetworkResult<List<Meal>>
     suspend fun searchMeals(query: String): NetworkResult<List<Meal>>
     suspend fun getCategories(): NetworkResult<List<String>>
+    suspend fun getMealById(id: String): NetworkResult<Meal>
 }

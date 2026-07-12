@@ -1,5 +1,6 @@
 package fr.mbds.dijaben123.mealcompanion.meals.ui.list
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,16 +12,20 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -36,6 +41,7 @@ import kotlinx.coroutines.launch
 
 // Stateless : se rend sans Hilt, sans ViewModel, sans réseau (voir les previews
 // ci-dessous). Tout l'état vient de MealListRoute via state hoisting.
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MealListScreen(
     uiState: MealListUiState,
@@ -43,42 +49,55 @@ fun MealListScreen(
     onQueryChange: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
     onRetry: () -> Unit,
+    onMealClick: (String) -> Unit,
+    onOpenFavorites: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    when (uiState) {
-        MealListUiState.Loading -> Box(
-            modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator()
-        }
-
-        is MealListUiState.Success -> MealListContent(
-            state = uiState,
-            query = query,
-            onQueryChange = onQueryChange,
-            onCategorySelected = onCategorySelected,
-            modifier = modifier
-        )
-
-        is MealListUiState.Error -> Column(
-            modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(uiState.message, style = MaterialTheme.typography.bodyLarge)
-            uiState.cause?.let { cause ->
-                Text(
-                    text = cause,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
+    Column(modifier.fillMaxSize()) {
+        TopAppBar(
+            title = { Text("Recettes") },
+            actions = {
+                IconButton(onClick = onOpenFavorites) {
+                    Icon(Icons.Default.Favorite, contentDescription = "Favoris")
+                }
             }
-            Button(onClick = onRetry, modifier = Modifier.padding(top = 16.dp)) {
-                Text("Réessayer")
+        )
+        when (uiState) {
+            MealListUiState.Loading -> Box(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+
+            is MealListUiState.Success -> MealListContent(
+                state = uiState,
+                query = query,
+                onQueryChange = onQueryChange,
+                onCategorySelected = onCategorySelected,
+                onMealClick = onMealClick,
+                modifier = Modifier.fillMaxSize()
+            )
+
+            is MealListUiState.Error -> Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(uiState.message, style = MaterialTheme.typography.bodyLarge)
+                uiState.cause?.let { cause ->
+                    Text(
+                        text = cause,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+                Button(onClick = onRetry, modifier = Modifier.padding(top = 16.dp)) {
+                    Text("Réessayer")
+                }
             }
         }
     }
@@ -90,6 +109,7 @@ private fun MealListContent(
     query: String,
     onQueryChange: (String) -> Unit,
     onCategorySelected: (String) -> Unit,
+    onMealClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
@@ -146,7 +166,7 @@ private fun MealListContent(
             } else {
                 LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                     items(state.meals, key = { it.id }) { meal ->
-                        MealRow(meal)
+                        MealRow(meal, onClick = { onMealClick(meal.id) })
                     }
                 }
             }
@@ -166,10 +186,11 @@ private fun MealListContent(
 }
 
 @Composable
-private fun MealRow(meal: Meal) {
+private fun MealRow(meal: Meal, onClick: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
@@ -193,7 +214,9 @@ private fun PreviewLoading() = MealCompanionTheme {
         query = "",
         onQueryChange = {},
         onCategorySelected = {},
-        onRetry = {}
+        onRetry = {},
+        onMealClick = {},
+        onOpenFavorites = {}
     )
 }
 
@@ -212,7 +235,9 @@ private fun PreviewSuccess() = MealCompanionTheme {
         query = "",
         onQueryChange = {},
         onCategorySelected = {},
-        onRetry = {}
+        onRetry = {},
+        onMealClick = {},
+        onOpenFavorites = {}
     )
 }
 
@@ -224,6 +249,8 @@ private fun PreviewError() = MealCompanionTheme {
         query = "",
         onQueryChange = {},
         onCategorySelected = {},
-        onRetry = {}
+        onRetry = {},
+        onMealClick = {},
+        onOpenFavorites = {}
     )
 }
