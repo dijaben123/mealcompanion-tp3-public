@@ -58,6 +58,13 @@ class MealListViewModel @Inject constructor(
         viewModelScope.launch {
             repository.lastCategory.first()?.let { _selectedCategory.value = it }
         }
+
+        // Cas 3 (SSOT) : le refresh réseau qui alimente le cache Room tourne en
+        // tâche de fond (onStart de observeMealsByCategory) ; s'il échoue (ex.
+        // mode avion), la dernière liste connue reste affichée, on prévient juste.
+        viewModelScope.launch {
+            repository.syncErrors.collect { _errorEvents.emit("Affichage hors-ligne") }
+        }
     }
 
     val uiState: StateFlow<MealListUiState> = combine(
