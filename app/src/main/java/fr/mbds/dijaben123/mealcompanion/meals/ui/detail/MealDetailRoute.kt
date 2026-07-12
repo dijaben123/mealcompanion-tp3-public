@@ -16,6 +16,6 @@ fun MealDetailRoute(
         uiState = uiState,
         onBack = onBack,
         onShare = {},
-        onFavoriteToggle = {}
+        onFavoriteToggle = viewModel::toggleFavorite
     )
 }

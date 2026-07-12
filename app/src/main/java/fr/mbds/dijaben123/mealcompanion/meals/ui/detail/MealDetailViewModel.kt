@@ -27,6 +27,7 @@ class MealDetailViewModel @Inject constructor(
 
     init {
         load()
+        observeFavoriteState()
     }
 
     private fun load() = viewModelScope.launch {
@@ -34,6 +35,24 @@ class MealDetailViewModel @Inject constructor(
         _uiState.value = when (val r = repository.getMealById(args.id)) {
             is NetworkResult.Success -> MealDetailUiState.Success(r.data)
             is NetworkResult.Error -> MealDetailUiState.Error(r.message)
+        }
+    }
+
+    // Room + Flow = réactivité gratuite : si le favori est retiré depuis
+    // l'écran Favoris pendant qu'on est sur le détail, le cœur se met à jour ici aussi.
+    private fun observeFavoriteState() = viewModelScope.launch {
+        repository.observeFavorites().collect { favorites ->
+            val current = _uiState.value
+            if (current is MealDetailUiState.Success) {
+                _uiState.value = current.copy(isFavorite = favorites.any { it.id == args.id })
+            }
+        }
+    }
+
+    fun toggleFavorite() {
+        val current = _uiState.value
+        if (current is MealDetailUiState.Success) {
+            viewModelScope.launch { repository.toggleFavorite(current.meal) }
         }
     }
 }
