@@ -46,6 +46,11 @@ kotlin {
 }
 
 dependencies {
+    // :app ne voit ni :api ni :persistence (ni Retrofit, ni Room, ni DataStore
+    // directement) : seulement le contrat de :shared et l'orchestration de :data.
+    implementation(project(":shared"))
+    implementation(project(":data"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -70,10 +75,4 @@ dependencies {
 
     // Images
     implementation(libs.coil.compose)
-
-    // Réseau
-    implementation(libs.retrofit)
-    implementation(libs.retrofit.kotlinx.serialization)
-    implementation(libs.okhttp)
-    implementation(libs.okhttp.logging)
 }

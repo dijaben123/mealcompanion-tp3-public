@@ -4,19 +4,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import fr.mbds.dijaben123.mealcompanion.core.common.NetworkResult
-import fr.mbds.dijaben123.mealcompanion.meals.domain.model.Meal
 import fr.mbds.dijaben123.mealcompanion.meals.domain.repository.MealRepository
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -41,8 +43,6 @@ class MealListViewModel @Inject constructor(
     private val _errorEvents = MutableSharedFlow<String>()
     val errorEvents: SharedFlow<String> = _errorEvents.asSharedFlow()
 
-    private var lastMeals: List<Meal>? = null
-
     init {
         // Chargées une fois au démarrage, en parallèle de la première liste de recettes.
         viewModelScope.launch {
@@ -59,46 +59,29 @@ class MealListViewModel @Inject constructor(
         _categories,
         _retryTrigger
     ) { query, category, categories, _ -> Triple(query, category, categories) }
-        .transformLatest { (query, category, categories) ->
-            val previous = lastMeals
-            if (previous != null) {
-                emit(MealListUiState.Success(previous, categories, category, isRefreshing = true))
+        .flatMapLatest { (query, category, categories) ->
+            if (query.length >= 2) {
+                searchFlow(query, category, categories)
             } else {
-                emit(MealListUiState.Loading)
-            }
-
-            // On ne filtre pas la requête avec `filter { it.length >= 2 }` comme le
-            // ferait une recherche seule (Cas B), car un `filter` sortirait les
-            // requêtes courtes du Flow et empêcherait tout retour au parcours par
-            // catégorie (Cas A) quand l'utilisateur vide le champ. Le `if` ci-dessous
-            // joue le même rôle de garde tout en gérant les deux modes.
-            val result = if (query.length >= 2) {
-                repository.searchMeals(query)
-            } else {
-                repository.getMealsByCategory(category)
-            }
-
-            when (result) {
-                is NetworkResult.Success -> {
-                    lastMeals = result.data
-                    emit(MealListUiState.Success(result.data, categories, category))
-                }
-                is NetworkResult.Error -> {
-                    if (previous != null) {
-                        _errorEvents.emit(result.message)
-                        emit(MealListUiState.Success(previous, categories, category))
-                    } else {
-                        emit(MealListUiState.Error(result.message, result.cause?.message))
-                    }
-                }
+                // Single Source of Truth (Cas 3) : Room est observé en continu,
+                // le réseau ne fait que rafraîchir le cache en arrière-plan.
+                repository.observeMealsByCategory(category)
+                    .map { meals -> MealListUiState.Success(meals, categories, category) as MealListUiState }
+                    .onStart { emit(MealListUiState.Loading) }
             }
         }
-        // transformLatest (comme mapLatest) annule le traitement précédent dès qu'une
-        // nouvelle valeur arrive en amont : si l'utilisateur tape vite, chaque frappe
-        // annule la recherche réseau encore en vol pour la précédente. Avec un simple
-        // `map`, les réponses pourraient arriver dans le désordre et un résultat
-        // périmé pourrait s'afficher après le plus récent.
+        // flatMapLatest annule la collecte précédente dès qu'une nouvelle valeur
+        // arrive en amont : si l'utilisateur tape vite, chaque frappe annule la
+        // recherche encore en vol pour la précédente.
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MealListUiState.Loading)
+
+    private fun searchFlow(query: String, category: String, categories: List<String>) = flow {
+        emit(MealListUiState.Loading)
+        when (val result = repository.searchMeals(query)) {
+            is NetworkResult.Success -> emit(MealListUiState.Success(result.data, categories, category))
+            is NetworkResult.Error -> emit(MealListUiState.Error(result.message, result.cause?.message))
+        }
+    }
 
     fun onCategorySelected(category: String) {
         _query.value = ""

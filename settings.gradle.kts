@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "MealCompanion"
-include(":app")
+include(":app", ":shared", ":api", ":persistence", ":data")
