@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -20,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -50,18 +48,10 @@ fun MealListScreen(
     onCategorySelected: (String) -> Unit,
     onRetry: () -> Unit,
     onMealClick: (String) -> Unit,
-    onOpenFavorites: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text("Recettes") },
-            actions = {
-                IconButton(onClick = onOpenFavorites) {
-                    Icon(Icons.Default.Favorite, contentDescription = "Favoris")
-                }
-            }
-        )
+        TopAppBar(title = { Text("Recettes") })
         when (uiState) {
             MealListUiState.Loading -> Box(
                 Modifier.fillMaxSize(),
@@ -215,8 +205,7 @@ private fun PreviewLoading() = MealCompanionTheme {
         onQueryChange = {},
         onCategorySelected = {},
         onRetry = {},
-        onMealClick = {},
-        onOpenFavorites = {}
+        onMealClick = {}
     )
 }
 
@@ -236,8 +225,7 @@ private fun PreviewSuccess() = MealCompanionTheme {
         onQueryChange = {},
         onCategorySelected = {},
         onRetry = {},
-        onMealClick = {},
-        onOpenFavorites = {}
+        onMealClick = {}
     )
 }
 
@@ -250,7 +238,6 @@ private fun PreviewError() = MealCompanionTheme {
         onQueryChange = {},
         onCategorySelected = {},
         onRetry = {},
-        onMealClick = {},
-        onOpenFavorites = {}
+        onMealClick = {}
     )
 }

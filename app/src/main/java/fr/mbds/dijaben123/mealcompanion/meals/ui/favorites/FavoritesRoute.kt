@@ -8,14 +8,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun FavoritesRoute(
     onMealClick: (String) -> Unit,
-    onBack: () -> Unit,
     viewModel: FavoritesViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     FavoritesScreen(
         uiState = uiState,
-        onMealClick = onMealClick,
-        onBack = onBack
+        onMealClick = onMealClick
     )
 }

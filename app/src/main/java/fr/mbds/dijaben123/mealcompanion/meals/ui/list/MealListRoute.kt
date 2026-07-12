@@ -15,7 +15,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun MealListRoute(
     onMealClick: (String) -> Unit,
-    onOpenFavorites: () -> Unit,
     viewModel: MealListViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -40,7 +39,6 @@ fun MealListRoute(
             onCategorySelected = viewModel::onCategorySelected,
             onRetry = viewModel::onRetry,
             onMealClick = onMealClick,
-            onOpenFavorites = onOpenFavorites,
             modifier = Modifier.padding(innerPadding)
         )
     }
