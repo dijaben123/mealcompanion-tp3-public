@@ -1,0 +1,4 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. Le thème Material 3 réel est appliqué côté Compose (core/ui/theme). -->
+    <style name="Theme.MealCompanion" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
