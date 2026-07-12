@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -50,6 +51,12 @@ class MealListViewModel @Inject constructor(
             if (result is NetworkResult.Success) {
                 _categories.value = result.data
             }
+        }
+
+        // Cas 2 (DataStore) : au démarrage, on reprend la dernière catégorie
+        // consultée si elle existe déjà (sinon on garde DEFAULT_CATEGORY).
+        viewModelScope.launch {
+            repository.lastCategory.first()?.let { _selectedCategory.value = it }
         }
     }
 
@@ -86,6 +93,7 @@ class MealListViewModel @Inject constructor(
     fun onCategorySelected(category: String) {
         _query.value = ""
         _selectedCategory.value = category
+        viewModelScope.launch { repository.setLastCategory(category) }
     }
 
     fun onQueryChange(query: String) {
