@@ -6,6 +6,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import fr.mbds.dijaben123.mealcompanion.meals.ui.detail.MealDetailRoute
 import fr.mbds.dijaben123.mealcompanion.meals.ui.favorites.FavoritesRoute
 import fr.mbds.dijaben123.mealcompanion.meals.ui.list.MealListRoute
@@ -27,7 +28,9 @@ fun MealNavHost(
             )
         }
 
-        composable<Route.MealDetail> {
+        composable<Route.MealDetail>(
+            deepLinks = listOf(navDeepLink { uriPattern = "mealapp://meal/{id}" })
+        ) {
             MealDetailRoute(
                 onBack = { navController.popBackStack() }
             )
